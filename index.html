@@ -99,6 +99,23 @@ td.muted{color:var(--text2);font-size:12px}
 .badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px}
 .b-exp{background:var(--danger-bg);color:var(--danger)}
 .b-rec{background:var(--success-bg);color:var(--success)}
+/* abas internas da página de vales */
+.vtabs{display:flex;gap:4px;margin-bottom:1rem;border-bottom:1px solid var(--border)}
+.vtabs button{border:0;background:none;padding:9px 16px;font:inherit;font-size:13px;font-weight:600;color:var(--text2);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.vtabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.vtabs b{display:inline-block;min-width:20px;padding:1px 7px;margin-left:6px;border-radius:999px;background:var(--accent-bg);color:var(--accent-text);font-size:11px}
+.vpane{display:none}.vpane.on{display:block}
+.vchips{display:flex;flex-wrap:wrap;gap:4px}
+.vchips span{font-size:11px;padding:2px 7px;border-radius:4px;background:var(--surface2);border:0.5px solid var(--border2);white-space:nowrap}
+.vacoes{white-space:nowrap}
+.vacoes button{padding:4px 9px;font-size:12px;border-radius:4px;cursor:pointer;font-family:inherit;margin-right:4px}
+.vacoes .ed{background:var(--accent-bg);border:0.5px solid var(--accent);color:var(--accent-text)}
+.vacoes .ex{background:var(--danger-bg);border:0.5px solid var(--danger);color:var(--danger)}
+.vacoes .vl{background:var(--surface);border:0.5px solid var(--border2);color:var(--text2)}
+tr.vlinhas td{background:var(--surface2);padding:6px 14px 10px}
+tr.vlinhas table{background:var(--surface);border:0.5px solid var(--border);border-radius:6px}
+tr.vlinhas th,tr.vlinhas td td{padding:6px 10px}
+.editando-tag{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;background:#FFF4E5;color:#9A5B00;vertical-align:middle}
 .b-comp{background:var(--accent-bg);color:var(--accent-text)}
 .b-ret{background:var(--warn-bg);color:#B45309}
 .cw{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1.25rem}
@@ -526,8 +543,19 @@ td.muted{color:var(--text2);font-size:12px}
         <option value="SAIDA">Saída (devolução)</option>
       </select>
     </div>
+    <div class="fg"><label>Nº vale</label>
+      <input type="search" id="vf-busca" placeholder="Buscar nº vale ou obs" oninput="rVales()" style="font-size:13px;padding:6px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--surface);color:var(--text);font-family:inherit;min-width:170px">
+    </div>
+    <div class="fg"><label>De</label><input type="date" id="vf-de" onchange="rVales()" style="font-size:13px;padding:5px 8px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--surface);color:var(--text);font-family:inherit"></div>
+    <div class="fg"><label>Até</label><input type="date" id="vf-ate" onchange="rVales()" style="font-size:13px;padding:5px 8px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--surface);color:var(--text);font-family:inherit"></div>
   </div>
 
+  <div class="vtabs" role="tablist">
+    <button type="button" class="on" data-vtab="saldo" onclick="abaVales('saldo')">Saldo e fornecedores</button>
+    <button type="button" data-vtab="lancados" onclick="abaVales('lancados')">Vales lançados<b id="vtab-qtd">0</b></button>
+  </div>
+
+  <div class="vpane on" id="vpane-saldo">
   <!-- Cards de saldo geral -->
   <div class="cards" id="vales-cards"></div>
 
@@ -571,8 +599,30 @@ td.muted{color:var(--text2);font-size:12px}
       </table>
     </div>
   </div>
+  </div><!-- /vpane-saldo -->
 
-  <!-- Histórico de lançamentos -->
+  <div class="vpane" id="vpane-lancados">
+  <!-- Vales lançados, um por linha -->
+  <div class="tw" style="margin-bottom:1.25rem">
+    <div class="ti" id="vgrupo-info">Vales lançados</div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr>
+          <th style="width:88px">Data</th>
+          <th style="width:130px">Nº Vale / Controle</th>
+          <th>Fornecedor</th>
+          <th style="width:100px">Lançamento</th>
+          <th>Paletes</th>
+          <th style="width:70px;text-align:right">Total</th>
+          <th>Obs</th>
+          <th style="width:230px">Ações</th>
+        </tr></thead>
+        <tbody id="vgrupo-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Histórico de lançamentos (uma linha por tipo de palete) -->
   <div class="tw">
     <div class="ti" id="vales-info">Histórico de lançamentos</div>
     <div style="overflow-x:auto">
@@ -591,6 +641,7 @@ td.muted{color:var(--text2);font-size:12px}
       </table>
     </div>
   </div>
+  </div><!-- /vpane-lancados -->
 </div>
 
 </div><!-- /main -->
@@ -699,7 +750,7 @@ td.muted{color:var(--text2);font-size:12px}
 <!-- MODAL ENTRADA VALE -->
 <div class="overlay" id="modal-vale-entrada">
 <div class="modal" style="width:560px">
-  <h2>Entrada — Vale-Palete Recebido</h2>
+  <h2 id="ve-titulo">Entrada — Vale-Palete Recebido</h2>
   <div class="section-tip">Fornecedor entregou mercadoria paletizada. Adicione quantos tipos de palete precisar no mesmo vale.</div>
   <div class="fr-2">
     <div class="fr"><label>Data *</label><input type="date" id="ve-data"></div>
@@ -732,7 +783,7 @@ td.muted{color:var(--text2);font-size:12px}
   <div class="msg" id="ve-msg"></div>
   <div class="mact">
     <button class="btn" onclick="fecharModal('vale-entrada')">Cancelar</button>
-    <button class="btn btn-p" onclick="salvarValeEntrada()">Salvar entrada</button>
+    <button class="btn btn-p" id="ve-btn" onclick="salvarValeEntrada()">Salvar entrada</button>
   </div>
 </div>
 </div>
@@ -740,7 +791,7 @@ td.muted{color:var(--text2);font-size:12px}
 <!-- MODAL SAÍDA VALE -->
 <div class="overlay" id="modal-vale-saida">
 <div class="modal" style="width:560px">
-  <h2>Saída — Devolução de Paletes</h2>
+  <h2 id="vs-titulo">Saída — Devolução de Paletes</h2>
   <div class="section-tip">CD devolveu paletes ao fornecedor. Adicione quantos tipos de palete precisar.</div>
   <div class="fr-2">
     <div class="fr"><label>Data *</label><input type="date" id="vs-data"></div>
@@ -769,7 +820,7 @@ td.muted{color:var(--text2);font-size:12px}
   <div class="msg" id="vs-msg"></div>
   <div class="mact">
     <button class="btn" onclick="fecharModal('vale-saida')">Cancelar</button>
-    <button class="btn btn-s" onclick="salvarValeSaida()">Salvar saída</button>
+    <button class="btn btn-s" id="vs-btn" onclick="salvarValeSaida()">Salvar saída</button>
   </div>
 </div>
 </div>
@@ -815,7 +866,7 @@ td.muted{color:var(--text2);font-size:12px}
     <div class="fr"><label>Data *</label><input type="date" id="vedit-data"></div>
     <div class="fr"><label>Nº Vale / Controle *</label><input type="text" id="vedit-vale"></div>
   </div>
-  <div class="fr"><label>Fornecedor</label><input type="text" id="vedit-forn" readonly style="background:var(--surface2);color:var(--text2)"></div>
+  <div class="fr"><label>Fornecedor *</label><select id="vedit-forn" style="width:100%;font-size:13px;padding:7px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--surface);color:var(--text);font-family:inherit"></select></div>
   <div class="fr-2">
     <div class="fr"><label>Tipo de palete *</label>
       <select id="vedit-item">
@@ -1369,6 +1420,7 @@ function ir(pg){
   var na=document.querySelector('[onclick="ir(\''+pg+'\')"]');
   if(na)na.classList.add('on');
   if(pg==='lanc')document.getElementById('nl-data').valueAsDate=new Date();
+  if(pg==='vales' && typeof carregarVales==='function') carregarVales();
 }
 
 // =========================================================
@@ -2267,7 +2319,7 @@ function calcSaldos(){
 // ---- helper: linha de item no modal multi-palete ----
 var OPCOES_PALETE = ['PALETE PBR','PALETE DESCARTÁVEL','PALETE CHEP','PALETE EURO','PALETE EURO CHEP','CHAPATEX'];
 
-function addLinhaVale(containerId){
+function addLinhaVale(containerId, item, qtde){
   var c = document.getElementById(containerId);
   var div = document.createElement('div');
   div.style.cssText = 'display:grid;grid-template-columns:1fr 110px 32px;gap:6px;align-items:center;margin-bottom:6px';
@@ -2277,6 +2329,12 @@ function addLinhaVale(containerId){
     '</select>'+
     '<input type="number" min="1" placeholder="0" style="font-size:13px;padding:6px 8px;border:0.5px solid var(--border2);border-radius:var(--radius);text-align:right;font-family:inherit;background:var(--surface);color:var(--text)">'+
     '<button onclick="this.parentElement.remove()" style="width:28px;height:28px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--surface);cursor:pointer;font-size:14px;color:var(--danger);display:flex;align-items:center;justify-content:center">×</button>';
+  if(item){
+    var sel = div.querySelector('select');
+    if(OPCOES_PALETE.indexOf(item)<0){ var op=document.createElement('option'); op.textContent=item; sel.appendChild(op); }
+    sel.value = item;
+  }
+  if(qtde) div.querySelector('input').value = qtde;
   c.appendChild(div);
 }
 
@@ -2300,7 +2358,7 @@ function checarDuplicataVale(val, divId, tipo){
   if(!el) return;
   var v = val.trim().toUpperCase();
   if(!v){el.innerHTML='';return;}
-  var achou = valesLanc.filter(function(r){return r.vale && r.vale.toUpperCase()===v;});
+  var achou = valesLanc.filter(function(r){return r.vale && r.vale.toUpperCase()===v && !(valeEmEdicao && valeEmEdicao.ids.indexOf(r._id)>=0);});
   if(achou.length===0){el.innerHTML='';return;}
   var fornAchou = [...new Set(achou.map(function(r){return r.forn;}))].join(', ');
   el.innerHTML = '<span style="color:var(--warn);font-weight:600">⚠ Vale já lançado para: '+fornAchou+' — verifique antes de salvar.</span>';
@@ -2415,12 +2473,20 @@ function rVales(){
   document.getElementById('vales-saldo-body').innerHTML = saldoBody;
 
   // --- histórico filtrado ---
+  var busca = (document.getElementById('vf-busca').value||'').trim().toUpperCase();
+  var de = document.getElementById('vf-de').value, ate = document.getElementById('vf-ate').value;
+  var dIso = function(s){var p=(s||'').split('/');return p.length===3?p[2]+'-'+p[1]+'-'+p[0]:'';};
   var dados = valesLanc.filter(function(r){
     if(filtForn && r.forn!==filtForn) return false;
     if(filtItem && r.item!==filtItem) return false;
     if(filtTipo && r.tipo!==filtTipo) return false;
+    if(busca && (String(r.vale||'')+' '+String(r.obs||'')).toUpperCase().indexOf(busca)<0) return false;
+    var di = dIso(r.data);
+    if(de && di < de) return false;
+    if(ate && di > ate) return false;
     return true;
   });
+  rValesAgrupados(dados);
   // ordem decrescente por data
   dados = dados.slice().sort(function(a,b){return pD(b.data)-pD(a.data);});
 
@@ -2458,6 +2524,7 @@ function rVales(){
 
 // ---- modais ----
 function abrirModalValeEntrada(){
+  modoNovoVale('ve');
   document.getElementById('ve-data').valueAsDate = new Date();
   document.getElementById('ve-vale').value='';
   document.getElementById('ve-forn').value='';
@@ -2469,6 +2536,7 @@ function abrirModalValeEntrada(){
   document.getElementById('modal-vale-entrada').classList.add('on');
 }
 function abrirModalValeSaida(){
+  modoNovoVale('vs');
   document.getElementById('vs-data').valueAsDate = new Date();
   document.getElementById('vs-vale').value='';
   document.getElementById('vs-forn').value='';
@@ -2487,6 +2555,7 @@ function abrirCadastroVForn(){
   document.getElementById('modal-vforn').classList.add('on');
 }
 function fecharModal(id){
+  if(id==='vale-entrada'||id==='vale-saida') valeEmEdicao = null;
   document.getElementById('modal-'+id).classList.remove('on');
 }
 
@@ -2622,11 +2691,15 @@ async function salvarValeEntrada(){
       var key=db.ref('vales_forn/lancamentos').push().key;
       var reg={data:dataFmt,vale:vale,forn:forn,item:l.item,qtde:l.qtde,tipo:'ENTRADA',obs:obs,ts:Date.now()};
       updates[key]=reg;
-      var r=Object.assign({},reg); r._id=key; valesLanc.push(r);
     });
+    var antigos = valeEmEdicao ? valeEmEdicao.ids.slice() : [];
+    antigos.forEach(function(id){ updates[id]=null; });
     await db.ref('vales_forn/lancamentos').update(updates);
-    msg.className='msg ok';msg.textContent=linhas.length+' item(ns) registrado(s)!';
-    setTimeout(function(){fecharModal('vale-entrada');rVales();},900);
+    valesLanc = valesLanc.filter(function(x){return antigos.indexOf(x._id)<0;});
+    Object.keys(updates).forEach(function(k){ if(updates[k]){ var r=Object.assign({},updates[k]); r._id=k; valesLanc.push(r); } });
+    msg.className='msg ok';msg.textContent= antigos.length ? 'Vale atualizado!' : linhas.length+' item(ns) registrado(s)!';
+    valeEmEdicao = null;
+    setTimeout(function(){fecharModal('vale-entrada');rVales();rVFornecs();},900);
   } catch(e){msg.className='msg err';msg.textContent='Erro: '+e.message;}
 }
 
@@ -2648,12 +2721,129 @@ async function salvarValeSaida(){
       var key=db.ref('vales_forn/lancamentos').push().key;
       var reg={data:dataFmt,vale:vale,forn:forn,item:l.item,qtde:l.qtde,tipo:'SAIDA',obs:obs,ts:Date.now()};
       updates[key]=reg;
-      var r=Object.assign({},reg); r._id=key; valesLanc.push(r);
     });
+    var antigos = valeEmEdicao ? valeEmEdicao.ids.slice() : [];
+    antigos.forEach(function(id){ updates[id]=null; });
     await db.ref('vales_forn/lancamentos').update(updates);
-    msg.className='msg ok';msg.textContent=linhas.length+' item(ns) registrado(s)!';
-    setTimeout(function(){fecharModal('vale-saida');rVales();},900);
+    valesLanc = valesLanc.filter(function(x){return antigos.indexOf(x._id)<0;});
+    Object.keys(updates).forEach(function(k){ if(updates[k]){ var r=Object.assign({},updates[k]); r._id=k; valesLanc.push(r); } });
+    msg.className='msg ok';msg.textContent= antigos.length ? 'Vale atualizado!' : linhas.length+' item(ns) registrado(s)!';
+    valeEmEdicao = null;
+    setTimeout(function(){fecharModal('vale-saida');rVales();rVFornecs();},900);
   } catch(e){msg.className='msg err';msg.textContent='Erro: '+e.message;}
+}
+
+// ---- vales agrupados (um vale = todas as linhas salvas juntas) ----
+var valeEmEdicao = null;   // {ids:[...], tipo}
+var valesGrupos = {};
+var valeAberto = null;
+function chaveVale(r){ return [r.tipo, r.forn, String(r.vale||'').trim().toUpperCase(), r.data].join('|'); }
+function escV(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function fmtN(n){ return Number(n||0).toLocaleString('pt-BR'); }
+
+function abaVales(qual){
+  document.querySelectorAll('.vtabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.vtab===qual); });
+  document.getElementById('vpane-saldo').classList.toggle('on', qual==='saldo');
+  document.getElementById('vpane-lancados').classList.toggle('on', qual==='lancados');
+}
+
+function rValesAgrupados(dados){
+  valesGrupos = {};
+  var filtItem = document.getElementById('vf-item').value;
+  // o filtro de tipo de palete escolhe QUAIS vales aparecem; o vale aparece inteiro
+  var chavesVisiveis = {};
+  dados.forEach(function(r){ chavesVisiveis[chaveVale(r)] = 1; });
+  valesLanc.forEach(function(r){
+    var k = chaveVale(r); if(!chavesVisiveis[k]) return;
+    if(!valesGrupos[k]) valesGrupos[k] = {k:k, data:r.data, vale:r.vale, forn:r.forn, tipo:r.tipo, obs:r.obs||'', linhas:[], total:0};
+    valesGrupos[k].linhas.push(r); valesGrupos[k].total += Number(r.qtde)||0;
+    if(!valesGrupos[k].obs && r.obs) valesGrupos[k].obs = r.obs;
+  });
+  var lista = Object.keys(valesGrupos).map(function(k){return valesGrupos[k];})
+    .sort(function(a,b){ return pD(b.data)-pD(a.data) || String(b.vale).localeCompare(String(a.vale)); });
+  document.getElementById('vtab-qtd').textContent = fmtN(lista.length);
+  var tEnt = lista.filter(function(g){return g.tipo==='ENTRADA';}).length;
+  document.getElementById('vgrupo-info').textContent = fmtN(lista.length)+' vale(s) • '+fmtN(tEnt)+' entrada(s) • '+fmtN(lista.length-tEnt)+' saída(s)';
+  var tb = document.getElementById('vgrupo-body');
+  if(!lista.length){
+    tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:20px">Nenhum vale com esses filtros.</td></tr>';
+    return;
+  }
+  tb.innerHTML = lista.map(function(g){
+    var isEnt = g.tipo==='ENTRADA';
+    var chips = g.linhas.map(function(r){ return '<span>'+escV(ITENS_VALES_SHORT[r.item]||r.item)+' '+fmtN(r.qtde)+'</span>'; }).join('');
+    var aberto = valeAberto===g.k;
+    var kEsc = escV(g.k);
+    var row = '<tr>'+
+      '<td>'+escV(g.data)+'</td>'+
+      '<td><strong>'+escV(g.vale||'-')+'</strong></td>'+
+      '<td>'+escV(g.forn)+'</td>'+
+      '<td>'+(isEnt?'<span class="badge b-rec">Entrada</span>':'<span class="badge b-exp">Saída</span>')+'</td>'+
+      '<td><div class="vchips">'+chips+'</div></td>'+
+      '<td class="num" style="font-weight:700;color:'+(isEnt?'var(--success)':'var(--danger)')+'">'+(isEnt?'+':'-')+fmtN(g.total)+'</td>'+
+      '<td class="muted">'+escV(g.obs||'-')+'</td>'+
+      '<td class="vacoes">'+
+        '<button class="ed" data-vacao="editar" data-vk="'+kEsc+'">✏️ Editar</button>'+
+        '<button class="ex" data-vacao="excluir" data-vk="'+kEsc+'">🗑 Excluir</button>'+
+        (g.linhas.length>1 ? '<button class="vl" data-vacao="linhas" data-vk="'+kEsc+'">'+(aberto?'Ocultar':'Linhas')+'</button>' : '')+
+      '</td></tr>';
+    if(aberto){
+      row += '<tr class="vlinhas"><td colspan="8"><table><thead><tr><th>Tipo de palete</th><th style="text-align:right">Qtde</th><th style="width:150px">Ações por linha</th></tr></thead><tbody>'+
+        g.linhas.map(function(r){
+          return '<tr><td>'+escV(r.item)+'</td><td class="num">'+fmtN(r.qtde)+'</td><td class="vacoes">'+
+            '<button class="ed" onclick="editarVale(\''+r._id+'\')">✏️</button>'+
+            '<button class="ex" onclick="excluirVale(\''+r._id+'\')">🗑</button></td></tr>';
+        }).join('')+'</tbody></table></td></tr>';
+    }
+    return row;
+  }).join('');
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest('[data-vacao]'); if(!b) return;
+  var g = valesGrupos[b.getAttribute('data-vk')]; if(!g) return;
+  var a = b.getAttribute('data-vacao');
+  if(a==='editar') editarValeCompleto(g);
+  else if(a==='excluir') excluirValeCompleto(g);
+  else if(a==='linhas'){ valeAberto = valeAberto===g.k ? null : g.k; rVales(); }
+});
+
+function modoNovoVale(pre){
+  valeEmEdicao = null;
+  var ent = pre==='ve';
+  document.getElementById(pre+'-titulo').textContent = ent ? 'Entrada — Vale-Palete Recebido' : 'Saída — Devolução de Paletes';
+  document.getElementById(pre+'-btn').textContent = ent ? 'Salvar entrada' : 'Salvar saída';
+}
+
+function editarValeCompleto(g){
+  var pre = g.tipo==='ENTRADA' ? 've' : 'vs';
+  var modal = g.tipo==='ENTRADA' ? 'modal-vale-entrada' : 'modal-vale-saida';
+  if(pre==='ve') abrirModalValeEntrada(); else abrirModalValeSaida();
+  valeEmEdicao = {ids: g.linhas.map(function(r){return r._id;}), tipo: g.tipo};
+  var p = g.data.split('/');
+  document.getElementById(pre+'-data').value = p[2]+'-'+p[1]+'-'+p[0];
+  document.getElementById(pre+'-vale').value = g.vale||'';
+  var sel = document.getElementById(pre+'-forn');
+  if(![].some.call(sel.options,function(o){return o.value===g.forn;})){ var op=document.createElement('option'); op.textContent=g.forn; sel.appendChild(op); }
+  sel.value = g.forn;
+  document.getElementById(pre+'-obs').value = g.obs||'';
+  var c = document.getElementById(pre+'-linhas'); c.innerHTML='';
+  g.linhas.forEach(function(r){ addLinhaVale(pre+'-linhas', r.item, r.qtde); });
+  document.getElementById(pre+'-titulo').innerHTML = (g.tipo==='ENTRADA'?'Editar entrada':'Editar saída')+' <span class="editando-tag">Vale '+escV(g.vale||'')+'</span>';
+  document.getElementById(pre+'-btn').textContent = 'Salvar alterações';
+  document.getElementById(pre+'-dup').innerHTML = '';
+  document.getElementById(modal).classList.add('on');
+}
+
+async function excluirValeCompleto(g){
+  var det = g.linhas.map(function(r){return '  • '+r.item+': '+r.qtde+' un';}).join('\n');
+  if(!confirm('Excluir o vale inteiro?\n\n'+g.data+' | Vale '+(g.vale||'-')+' | '+g.forn+' | '+(g.tipo==='ENTRADA'?'Entrada':'Saída')+'\n'+det+'\n\nTotal: '+g.total+' paletes. O saldo do fornecedor será recalculado.')) return;
+  var upd = {}; g.linhas.forEach(function(r){ upd[r._id]=null; });
+  try {
+    await db.ref('vales_forn/lancamentos').update(upd);
+    valesLanc = valesLanc.filter(function(x){ return !(x._id in upd); });
+    if(valeAberto===g.k) valeAberto=null;
+    rVales(); rVFornecs();
+  } catch(e){ alert('Erro ao excluir: '+e.message); }
 }
 
 // ---- editar lançamento ----
@@ -2664,7 +2854,11 @@ function editarVale(id){
   document.getElementById('vedit-id').value   = id;
   document.getElementById('vedit-data').value = p[2]+'-'+p[1]+'-'+p[0];
   document.getElementById('vedit-vale').value = r.vale||'';
-  document.getElementById('vedit-forn').value = r.forn;
+  var sf = document.getElementById('vedit-forn');
+  var nomesF = valesFornecs.map(function(f){return f.nome;}).sort();
+  if(nomesF.indexOf(r.forn)<0) nomesF.unshift(r.forn);
+  sf.innerHTML = nomesF.map(function(n){return '<option>'+escV(n)+'</option>';}).join('');
+  sf.value = r.forn;
   document.getElementById('vedit-item').value = r.item;
   document.getElementById('vedit-qtde').value = r.qtde;
   document.getElementById('vedit-obs').value  = r.obs||'';
@@ -2683,13 +2877,14 @@ async function salvarEdicaoVale(){
   if(!dt||!vale||qtde<=0){msg.className='msg err';msg.textContent='Preencha todos os campos obrigatórios.';return;}
   var p=dt.split('-');
   var r = valesLanc.find(function(x){return x._id===id;});
-  var reg={data:p[2]+'/'+p[1]+'/'+p[0],vale:vale,forn:r.forn,item:item,qtde:qtde,tipo:r.tipo,obs:obs,ts:Date.now()};
+  var forn = document.getElementById('vedit-forn').value || r.forn;
+  var reg={data:p[2]+'/'+p[1]+'/'+p[0],vale:vale,forn:forn,item:item,qtde:qtde,tipo:r.tipo,obs:obs,ts:Date.now()};
   try {
     await db.ref('vales_forn/lancamentos/'+id).set(reg);
     var idx = valesLanc.findIndex(function(x){return x._id===id;});
     if(idx>=0){reg._id=id;valesLanc[idx]=reg;}
     msg.className='msg ok';msg.textContent='Atualizado!';
-    setTimeout(function(){fecharModal('vale-edit');rVales();},900);
+    setTimeout(function(){fecharModal('vale-edit');rVales();rVFornecs();},900);
   } catch(e){msg.className='msg err';msg.textContent='Erro: '+e.message;}
 }
 
