@@ -532,6 +532,7 @@ tr.vlinhas th,tr.vlinhas td td{padding:6px 10px}
         <option value="">Todos</option>
         <option>PALETE PBR</option>
         <option>PALETE DESCARTÁVEL</option>
+        <option>GAIOLA MADEIRA</option>
         <option>PALETE CHEP</option>
         <option>PALETE EURO</option>
         <option>PALETE EURO CHEP</option>
@@ -591,6 +592,7 @@ tr.vlinhas th,tr.vlinhas td td{padding:6px 10px}
           <th>Fornecedor</th>
           <th style="text-align:right">PBR</th>
           <th style="text-align:right">Descartável</th>
+          <th style="text-align:right">Gaiola</th>
           <th style="text-align:right">CHEP</th>
           <th style="text-align:right">Euro</th>
           <th style="text-align:right">Euro CHEP</th>
@@ -876,6 +878,7 @@ tr.vlinhas th,tr.vlinhas td td{padding:6px 10px}
       <select id="vedit-item">
         <option>PALETE PBR</option>
         <option>PALETE DESCARTÁVEL</option>
+        <option>GAIOLA MADEIRA</option>
         <option>PALETE CHEP</option>
         <option>PALETE EURO</option>
         <option>PALETE EURO CHEP</option>
@@ -2278,8 +2281,8 @@ async function excluirLanc(id){
 var valesLanc = [];       // histórico de lançamentos
 var valesFornecs = [];    // fornecedores de produtos
 
-var ITENS_VALES = ['PALETE PBR','PALETE DESCARTÁVEL','PALETE CHEP','PALETE EURO','PALETE EURO CHEP','CHAPATEX','CANELINHA FORA DO PADRÃO'];
-var ITENS_VALES_SHORT = {'PALETE PBR':'PBR','PALETE DESCARTÁVEL':'Desc.','PALETE CHEP':'CHEP','PALETE EURO':'Euro','PALETE EURO CHEP':'Euro CHEP','CHAPATEX':'Chapatex','CANELINHA FORA DO PADRÃO':'Canelinha'};
+var ITENS_VALES = ['PALETE PBR','PALETE DESCARTÁVEL','GAIOLA MADEIRA','PALETE CHEP','PALETE EURO','PALETE EURO CHEP','CHAPATEX','CANELINHA FORA DO PADRÃO'];
+var ITENS_VALES_SHORT = {'PALETE PBR':'PBR','PALETE DESCARTÁVEL':'Desc.','GAIOLA MADEIRA':'Gaiola','PALETE CHEP':'CHEP','PALETE EURO':'Euro','PALETE EURO CHEP':'Euro CHEP','CHAPATEX':'Chapatex','CANELINHA FORA DO PADRÃO':'Canelinha'};
 
 // ---- carrega dados de vales do Firebase ----
 async function carregarVales(){
@@ -2325,7 +2328,7 @@ function calcSaldos(){
 }
 
 // ---- helper: linha de item no modal multi-palete ----
-var OPCOES_PALETE = ['PALETE PBR','PALETE DESCARTÁVEL','PALETE CHEP','PALETE EURO','PALETE EURO CHEP','CHAPATEX','CANELINHA FORA DO PADRÃO'];
+var OPCOES_PALETE = ['PALETE PBR','PALETE DESCARTÁVEL','GAIOLA MADEIRA','PALETE CHEP','PALETE EURO','PALETE EURO CHEP','CHAPATEX','CANELINHA FORA DO PADRÃO'];
 
 function addLinhaVale(containerId, item, qtde){
   var c = document.getElementById(containerId);
@@ -2457,7 +2460,7 @@ function rVales(){
   var fornsComSaldo = Object.keys(saldos).filter(function(f){ return !filtForn || f===filtForn; }).sort();
   var saldoBody = '';
   if(fornsComSaldo.length===0){
-    saldoBody = '<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:20px">Nenhum fornecedor com lançamentos</td></tr>';
+    saldoBody = '<tr><td colspan="11" style="text-align:center;color:var(--text3);padding:20px">Nenhum fornecedor com lançamentos</td></tr>';
   } else {
     fornsComSaldo.forEach(function(forn){
       var s = saldos[forn];
@@ -2469,6 +2472,7 @@ function rVales(){
         '<td><strong>'+forn+'</strong></td>'+
         '<td class="num">'+(s['PALETE PBR']||0)+'</td>'+
         '<td class="num">'+(s['PALETE DESCARTÁVEL']||0)+'</td>'+
+        '<td class="num">'+(s['GAIOLA MADEIRA']||0)+'</td>'+
         '<td class="num">'+(s['PALETE CHEP']||0)+'</td>'+
         '<td class="num">'+(s['PALETE EURO']||0)+'</td>'+
         '<td class="num">'+(s['PALETE EURO CHEP']||0)+'</td>'+
